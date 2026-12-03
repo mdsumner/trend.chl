@@ -5,6 +5,9 @@
 ## or a new version), they are summed, published and the site follows.
 cd "${SLURM_SUBMIT_DIR:-$PWD}"
 export SLURM_SUBMIT_DIR="$PWD"
+## a scrontab job has no SLURM_CPUS_PER_TASK: the worker count matches
+## the 8 CPUs scrontab.txt asks for
+export CHL_WORKERS=${CHL_WORKERS:-8}
 echo "trend.chl weekly: $(date -u +%FT%TZ) in $PWD"
 status=0
 bash backfill-chl.sh         || { echo "backfill FAILED" >&2; status=1; }

@@ -1,5 +1,5 @@
-sums/
-mapping/
+sums
+mapping
 oracle-sums/
 s2_registry.parquet
 chlfiles.parquet
