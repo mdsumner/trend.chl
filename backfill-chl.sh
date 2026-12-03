@@ -17,14 +17,18 @@ bash build_catalog.sh
 source ./config.sh
 [ -f "mapping/$SRC/meta.rds" ] || { echo "no mapping: run onboard-chl.sh first" >&2; exit 1; }
 
-## workers = allocated CPUs; GDAL_CACHEMAX=256 per worker (config.sh)
+## workers: CHL_WORKERS (data-raw/weekly.sh), else sbatch's
+## SLURM_CPUS_PER_TASK, else 24; GDAL_CACHEMAX=256 per worker (config.sh)
 $RUN Rscript - <<'R'
-library(arrow)      # FIRST, before anything loads GDAL
+library(arrow)      # with GDAL's libarrow also loaded, open_dataset (grist's
+                    # pulse check) fails in either load order: two Arrow C++
+                    # copies, R arrow 25.0.1 and the system libarrow 26
 library(grist)
 reg <- read_parquet("s2_registry.parquet")
 files <- read_parquet("chlfiles.parquet")
 src <- stat_source(Sys.getenv("SRC"), files, transform = "log10")
-backfill(src, reg, workers = as.integer(Sys.getenv("SLURM_CPUS_PER_TASK", "24")))
+backfill(src, reg, workers = as.integer(Sys.getenv("CHL_WORKERS",
+                                        Sys.getenv("SLURM_CPUS_PER_TASK", "24"))))
 R
 
 module load rclone/1.68.1
